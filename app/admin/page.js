@@ -131,7 +131,7 @@ function OrderCard({ o, onStatus, onDelete, onNote, onTrack }) {
         </section>
         <section>
           <h4>Order</h4>
-          <p>{o.product} × <b>{o.qty}</b></p>
+          {o.items && o.items.length ? o.items.map((i) => <p key={i.productId}>{i.name} × <b>{i.qty}</b></p>) : <p>{o.product} × <b>{o.qty}</b></p>}
           <p><span className={`ad-pay ${adv ? "adv" : "cod"}`}>{adv ? "Advance payment" : "Cash on delivery"}</span></p>
           <p className="ad-dim">Products {money(o.subtotal)} + delivery {money(o.delivery)}</p>
           <p className="ad-total">{money(o.total)}</p>

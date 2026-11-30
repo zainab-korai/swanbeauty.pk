@@ -25,7 +25,7 @@ export async function POST(req) {
     order: {
       id: o.id, createdAt: o.createdAt, status: o.status,
       history: (o.history && o.history.length ? o.history : [{ status: o.status, at: o.createdAt }]),
-      product: o.product, qty: o.qty, total: o.total, payment: o.payment,
+      product: o.product, qty: o.qty, items: Array.isArray(o.items) ? o.items.map((i) => ({ name: i.name, qty: i.qty })) : [], total: o.total, payment: o.payment,
       province: o.province || "", city: o.city,
       courier: o.courier || "", trackingId: o.trackingId || "", trackingUrl: o.trackingUrl || "",
     },

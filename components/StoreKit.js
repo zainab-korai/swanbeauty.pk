@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
 import { SITE } from "../lib/config";
 import Script from "next/script";
-import { money, waLink, INSTAGRAM, INSTAGRAM_NAME } from "./ui";
+import { money, waLink, INSTAGRAM, INSTAGRAM_NAME, ICONS } from "./ui";
+import { useCartItems, useCartToast, dismissToast, addToCart, cartLines } from "../lib/cart";
+import { soapImageBase } from "../lib/products";
 import "../app/store.css";
 
 /* ---- fade-in on scroll (one observer for the whole page) ---- */
@@ -37,18 +39,51 @@ export function LazyVideo({ src, focus = "40% 50%" }) {
 }
 
 /* ---- header ---- */
+export function CartLink() {
+  const { count } = cartLines(useCartItems());
+  return (
+    <a href="/cart" className="s-cartbtn" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
+      {ICONS.bag}
+      {count > 0 && <i>{count}</i>}
+    </a>
+  );
+}
+
+/* "Add to cart" button. Shows "Added ✓" for a moment. */
+export function AddToCart({ id, label = "Add to cart", className = "s-btn ghost" }) {
+  const [just, setJust] = useState(false);
+  useEffect(() => { if (!just) return; const t = setTimeout(() => setJust(false), 1600); return () => clearTimeout(t); }, [just]);
+  return (
+    <button type="button" className={className} onClick={(e) => { e.preventDefault(); e.stopPropagation(); addToCart(id); setJust(true); }}>
+      {just ? "Added ✓" : label}
+    </button>
+  );
+}
+
+export function CartToast() {
+  const t = useCartToast();
+  useEffect(() => { if (!t) return; const k = setTimeout(dismissToast, 4000); return () => clearTimeout(k); }, [t]);
+  if (!t) return null;
+  return (
+    <div className="s-toast" role="status">
+      <span>Added to your cart</span>
+      <a href="/cart">View cart</a>
+    </div>
+  );
+}
+
 export function Header({ active }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [open]);
   const links = [
     ["/face-wash", "Face Wash", "face"],
-    ["/shop", "Shop", "shop", "Soon"],
+    ["/shop", "Shop", "shop"],
     ["/track", "Track order", "track"],
   ];
   return (
     <>
       <MetaPixel />
-      <div className="s-ann">Cash on Delivery · Delivery across Pakistan</div>
+      <div className="s-ann">Free delivery all across Pakistan · Cash on Delivery</div>
       <header className="s-head">
         <div className="s-wrap s-head-in">
           <button className="s-burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><i /><i /><i /></button>
@@ -58,9 +93,10 @@ export function Header({ active }) {
               <a key={h} href={h} className={active === k ? "on" : ""}>{t}{tag && <small>{tag}</small>}</a>
             ))}
           </nav>
-          <a href="/face-wash#order" className="s-btn sm s-head-cta">Order now</a>
+          <CartLink />
         </div>
       </header>
+      <CartToast />
       {open && (
         <div className="s-drawer" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="s-drawer-bg" onClick={() => setOpen(false)} />
@@ -101,7 +137,7 @@ export function Footer() {
         <div>
           <h5>Shop</h5>
           <a href="/face-wash">Face Wash</a>
-          <a href="/shop">All products <small>Soon</small></a>
+          <a href="/shop">Soaps</a>
         </div>
         <div>
           <h5>Help</h5>
@@ -110,7 +146,7 @@ export function Footer() {
         </div>
         <div>
           <h5>Delivery</h5>
-          <p>All across Pakistan.</p>
+          <p>Free delivery all across Pakistan.</p>
           <p>Cash on Delivery or Advance Payment.</p>
         </div>
       </div>
@@ -159,5 +195,17 @@ export function Reviews({ title = "Customer feedback" }) {
         </p>
       </div>
     </section>
+  );
+}
+
+/* ---- soap photo: tries .jpeg / .jpg / .png (files in public/images/soap/) ---- */
+export function ProductImg({ p, className = "", priority = false }) {
+  const [k, setK] = useState(0);
+  const [gone, setGone] = useState(false);
+  if (gone) return <div className={`s-noimg ${className}`}>SWAN</div>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className={`${p.fit === "contain" ? "contain" : ""} ${className}`} src={`${soapImageBase(p)}.${EXTS[k]}`} alt={p.name} width="800" height="600"
+      loading={priority ? "eager" : "lazy"} decoding="async" onError={() => (k + 1 < EXTS.length ? setK(k + 1) : setGone(true))} />
   );
 }

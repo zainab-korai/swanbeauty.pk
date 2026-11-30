@@ -1,9 +1,10 @@
 import { Header, Footer, WhatsAppFab, RevealInit } from "../../components/StoreKit";
-import { ICONS, waLink } from "../../components/ui";
+import ProductCard from "../../components/ProductCard";
+import { SOAPS } from "../../lib/products";
 
 export const metadata = {
-  title: "Shop | SWAN Beauty Essence",
-  description: "The SWAN shop is coming soon. For now, shop our Cleanser + Facewash.",
+  title: "Shop Soaps | SWAN Beauty Essence",
+  description: "Shop SWAN soaps: Bridal, Saffron, Kojic, Neem, Aloe Vera, Turmeric, Charcoal and Multani Maati. Free delivery all across Pakistan.",
 };
 
 export default function Shop() {
@@ -14,28 +15,15 @@ export default function Shop() {
       <main>
         <section className="s-hero soft">
           <div className="s-wrap s-soon">
-            <span className="s-pill">Coming soon</span>
-            <h1>The SWAN <em>Shop</em></h1>
-            <p>We are getting more SWAN essentials ready. Categories and products will appear right here.</p>
-            <div className="s-cta center">
-              <a className="s-btn" href="/face-wash">Shop Face Wash</a>
-              <a className="s-btn ghost" href={waLink("Hi SWAN! Please tell me when the shop opens.")} target="_blank" rel="noopener noreferrer">Tell me when it opens</a>
-            </div>
+            <span className="s-pill">Soaps</span>
+            <h1>Shop <em>SWAN Soaps</em></h1>
+            <p>Eight soaps, each made around one beloved ingredient. Free delivery all across Pakistan.</p>
           </div>
         </section>
-        <section className="s-sec">
+        <section className="s-sec tight">
           <div className="s-wrap">
-            <h2 className="s-title">Categories</h2>
-            <div className="s-cats">
-              <a href="/face-wash" className="s-cat reveal">
-                <div className="s-cat-img">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/product-real-2.png" alt="" loading="lazy" decoding="async" /></div>
-                <div className="s-cat-body"><h3>Face Wash</h3><p>Available now</p><span className="s-link">Shop now {ICONS.arrow}</span></div>
-              </a>
-              <div className="s-cat soon reveal" aria-disabled="true">
-                <div className="s-cat-img soon-img"><span>{ICONS.lock}</span></div>
-                <div className="s-cat-body"><span className="s-pill soft">Coming soon</span><h3>More categories</h3><p>New categories will be added here.</p></div>
-              </div>
-            </div>
+            <div className="s-grid">{SOAPS.map((p) => <ProductCard key={p.slug} p={p} />)}</div>
+            <p className="s-center s-fine">Looking for our face wash? <a href="/face-wash" style={{ color: "var(--g)", textDecoration: "underline" }}>See Cleanser + Facewash</a></p>
           </div>
         </section>
       </main>

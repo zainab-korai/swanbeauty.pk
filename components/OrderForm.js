@@ -8,7 +8,8 @@ const money = (n) => "Rs. " + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 const waUrl = (text) => `https://wa.me/${SITE.phoneIntl}?text=${encodeURIComponent(text)}`;
 
-export default function OrderForm() {
+// Single product ("Order now") or the whole cart (cartItems = [{productId, name, price, qty}]).
+export default function OrderForm({ productId = "face-wash", name = SITE.product, price = SITE.price, inStock = SITE.inStock, cartItems = null, onSuccess = null }) {
   const empty = { name: "", phone: "", email: "", country: "Pakistan", province: "", city: "", address: "", website: "" };
   const [qty, setQty] = useState(1);
   const [pay, setPay] = useState("cod");
@@ -20,7 +21,9 @@ export default function OrderForm() {
   const abroad = f.country !== "Pakistan";
   const adv = pay === "advance";
   const delivery = adv ? SITE.deliveryAdvance : SITE.deliveryCOD;
-  const sub = SITE.price * qty;
+  const fromCart = !!cartItems;
+  const lines = cartItems || [{ productId, name, price, qty }];
+  const sub = lines.reduce((n, l) => n + l.price * l.qty, 0);
   const total = sub + delivery;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
@@ -44,25 +47,26 @@ export default function OrderForm() {
         "Hi SWAN! I would like to place an order with advance payment.",
         "",
         id ? `Order ID: ${id}` : null,
-        `Product: ${SITE.product} x ${qty}`,
+        ...lines.map((l) => `Product: ${l.name} x ${l.qty}`),
         `Name: ${f.name}`,
         `Phone: ${f.phone}`,
         `Province: ${f.province}`,
         `City: ${f.city}`,
         `Address: ${f.address}`,
-        `Total: ${money(total)} (products ${money(sub)} + delivery ${money(delivery)})`,
+        `Total: ${money(total)} (products ${money(sub)} + ${delivery ? "delivery " + money(delivery) : "free delivery"})`,
         "",
         "Please share the payment details.",
       ].filter((x) => x !== null).join("\n");
 
     try {
-      const res = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, qty, payment: pay }) });
+      const res = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, payment: pay, items: lines.map((l) => ({ productId: l.productId, qty: l.qty })) }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status >= 500 && adv) { goWA(message(null)); setDone({ id: null, adv: true, total, name: f.name }); }
         else { if (win) win.close(); setErr(data.error || "Something went wrong. Please try again."); }
       } else {
         try { window.fbq && window.fbq("track", "Purchase", { value: data.total, currency: "PKR" }); } catch {}
+        if (onSuccess) onSuccess();
         if (adv) goWA(message(data.id));
         setDone({ id: data.id, adv, total: data.total, name: f.name });
       }
@@ -91,6 +95,17 @@ export default function OrderForm() {
     );
   }
 
+  if (!inStock && !fromCart) {
+    return (
+      <div className="order-form done oos">
+        <div className="tick">!</div>
+        <h3>Out of stock</h3>
+        <p>{name} is not available right now. Message us on WhatsApp and we will let you know as soon as it is back.</p>
+        <a className="btn btn-sm" href={waUrl(`Hi SWAN! Please let me know when ${name} is back in stock.`)} target="_blank" rel="noopener noreferrer">Notify me on WhatsApp</a>
+      </div>
+    );
+  }
+
   return (
     <form className="order-form" onSubmit={submit} noValidate={false}>
       <h3>Place your order</h3>
@@ -106,13 +121,13 @@ export default function OrderForm() {
         </div>
         {abroad && <div className="notice wide" role="alert">We're not delivering to other countries just yet. For now, SWAN is available only within Pakistan. Choose Pakistan to continue.</div>}
         <label>City<input required value={f.city} onChange={set("city")} autoComplete="address-level2" placeholder="Karachi, Lahore, Islamabad..." /></label>
-        <label className="qty">Quantity
-          <span className="stepper">
-            <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease">−</button>
-            <b>{qty}</b>
-            <button type="button" onClick={() => setQty(Math.min(10, qty + 1))} aria-label="Increase">+</button>
-          </span>
-        </label>
+        {!fromCart && (        <label className="qty">Quantity
+            <span className="stepper">
+              <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease">−</button>
+              <b>{qty}</b>
+              <button type="button" onClick={() => setQty(Math.min(10, qty + 1))} aria-label="Increase">+</button>
+            </span>
+          </label>)}
         <label className="wide">Delivery address<textarea required rows={2} value={f.address} onChange={set("address")} autoComplete="street-address" placeholder="House no., street, area" /></label>
         {/* hidden honeypot: real people never see it */}
         <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={set("website")} name="website" />
@@ -121,18 +136,18 @@ export default function OrderForm() {
       <div className="pay">
         <label className={pay === "cod" ? "on" : ""}>
           <input type="radio" name="pay" checked={pay === "cod"} onChange={() => setPay("cod")} />
-          <span><b>Cash on Delivery</b><em>Delivery {money(SITE.deliveryCOD)}</em></span>
+          <span><b>Cash on Delivery</b><em>{SITE.deliveryCOD ? `Delivery ${money(SITE.deliveryCOD)}` : "Free delivery"}</em></span>
         </label>
         <label className={pay === "advance" ? "on" : ""}>
           <input type="radio" name="pay" checked={pay === "advance"} onChange={() => setPay("advance")} />
-          <span><b>Advance Payment</b><em>Delivery only {money(SITE.deliveryAdvance)}</em></span>
-          <i className="save">Save {money(SITE.deliveryCOD - SITE.deliveryAdvance)}</i>
+          <span><b>Advance Payment</b><em>{SITE.deliveryAdvance ? `Delivery only ${money(SITE.deliveryAdvance)}` : "Free delivery"}</em></span>
+          {SITE.deliveryCOD > SITE.deliveryAdvance && <i className="save">Save {money(SITE.deliveryCOD - SITE.deliveryAdvance)}</i>}
         </label>
       </div>
 
       <dl className="sum">
-        <div><dt>Cleanser + Facewash × {qty}</dt><dd>{money(sub)}</dd></div>
-        <div><dt>Delivery</dt><dd>{money(delivery)}</dd></div>
+        {lines.map((l) => <div key={l.productId}><dt>{l.name} × {l.qty}</dt><dd>{money(l.price * l.qty)}</dd></div>)}
+        <div><dt>Delivery</dt><dd>{delivery ? money(delivery) : "Free"}</dd></div>
         <div className="total"><dt>Total</dt><dd>{money(total)}</dd></div>
       </dl>
 

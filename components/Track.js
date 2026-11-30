@@ -122,7 +122,7 @@ export default function Track() {
           {o.status === "dispatched" && !o.trackingId && <div className="trk-courier"><small className="trk-hint">Your parcel is with the courier. We will add the tracking ID here shortly.</small></div>}
 
           <dl className="trk-sum">
-            <div><dt>Product</dt><dd>{o.product} × {o.qty}</dd></div>
+            <div><dt>Product</dt><dd>{o.items && o.items.length ? o.items.map((i) => <span key={i.name} style={{ display: "block" }}>{i.name} × {i.qty}</span>) : `${o.product} × ${o.qty}`}</dd></div>
             <div><dt>Deliver to</dt><dd>{[o.city, o.province].filter(Boolean).join(", ")}</dd></div>
             <div><dt>Payment</dt><dd>{o.payment === "advance" ? "Advance payment" : "Cash on delivery"}</dd></div>
             <div><dt>Total</dt><dd>{money(o.total)}</dd></div>

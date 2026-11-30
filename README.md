@@ -125,3 +125,15 @@ scripts/        set-password.js, make_images.py
 - Meta ads landing page: `/lp/face-wash` (order form isi page par). Ads ka link: https://swanbeautypk.vercel.app/lp/face-wash
 - Feedback images: `public/images/review1.jpeg`, `review2.jpeg` (.jpg / .png bhi chalta hai). Instagram link: `components/ui.js` mein `INSTAGRAM`.
 - Meta Pixel: Vercel mein `NEXT_PUBLIC_META_PIXEL_ID` (sirf number) set karein, phir Redeploy. Order hone par "Purchase" event khud jata hai.
+
+## v15 - Soaps shop, free delivery, stock
+- Face Wash: Rs. 1500, delivery free, OUT OF STOCK (`lib/config.js`: `price`, `inStock`).
+- Soaps: `lib/products.js` (name, price, description, `inStock`). Stock aane par us soap ka `inStock: true` karein aur redeploy.
+- Soap photos: `public/images/soap/` (jpeg/jpg/png). Exact file names: bridal soap, saffron organic, kojic soap, neem soap, aloe vera soap, turmeric soap, charcoal soap, multani maatti soap.
+- Pages: `/shop` (all soaps), `/shop/<slug>` (single product), e.g. `/shop/neem-soap`.
+- Out of stock products par order server par bhi block hota hai.
+
+## v17 - Cart + naya home
+- Add to cart (cards + product pages), `/cart` page: quantity, remove, one checkout for many items. "Order now" = direct single-product order.
+- Orders ab `items` list rakhte hain (admin, track page aur CSV export mein dikhte hain).
+- Cart customer ke browser mein save hota hai (localStorage); server price khud dobara nikalta hai.

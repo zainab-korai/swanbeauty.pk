@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Header, Footer, WhatsAppFab, RevealInit, LazyVideo, Reviews } from "./StoreKit";
+import { Header, Footer, WhatsAppFab, RevealInit, LazyVideo, Reviews, AddToCart } from "./StoreKit";
 import { ICONS, money, waLink } from "./ui";
 import OrderForm from "./OrderForm";
 import { SITE } from "../lib/config";
@@ -69,17 +69,23 @@ export default function FaceWash() {
 
             {/* buy box */}
             <div className="s-buy">
-              <span className="s-pill soft">New launch</span>
+              {SITE.inStock ? <span className="s-pill soft">New launch</span> : <span className="s-pill oos-pill">Out of stock</span>}
               <h1>Cleanser + Facewash</h1>
               <p className="s-sub">Anti-Acne Beads · 2-in-1 Formula · 150 ml</p>
-              <div className="s-price-line big"><b>{money(SITE.price)}</b><span>+ delivery {money(SITE.deliveryCOD)} (COD)</span></div>
+              <div className="s-price-line big"><b>{money(SITE.price)}</b><span>Free delivery all across Pakistan</span></div>
               <ul className="s-points">
                 {points.map(([ic, t]) => <li key={t}><span>{ICONS[ic]}</span>{t}</li>)}
               </ul>
+              {SITE.inStock && (
+                <div className="s-buyrow">
+                  <AddToCart id="face-wash" className="s-btn ghost" />
+                  <a className="s-btn" href="#order">Order now</a>
+                </div>
+              )}
               <div id="order" className="s-form-anchor"><OrderForm /></div>
               <ul className="s-mini">
+                <li>{ICONS.truck}<span>Free delivery</span></li>
                 <li>{ICONS.cash}<span>Cash on Delivery</span></li>
-                <li>{ICONS.truck}<span>All Pakistan</span></li>
                 <li>{ICONS.pin}<span>Order tracking</span></li>
               </ul>
             </div>
@@ -113,8 +119,9 @@ export default function FaceWash() {
               <summary>Delivery &amp; payment</summary>
               <div>
                 <ul className="s-olist plain">
-                  <li><b>Cash on Delivery:</b> delivery {money(SITE.deliveryCOD)}. Pay when your order arrives.</li>
-                  <li><b>Advance Payment:</b> delivery {money(SITE.deliveryAdvance)}. WhatsApp opens with your order ready; we share the payment details.</li>
+                  <li><b>Free delivery</b> all across Pakistan.</li>
+                  <li><b>Cash on Delivery:</b> pay when your order arrives.</li>
+                  <li><b>Advance Payment:</b> WhatsApp opens with your order ready; we share the payment details.</li>
                   <li>We deliver across Pakistan. Track with your Order ID on the <a href="/track">Track order</a> page.</li>
                 </ul>
               </div>
@@ -131,7 +138,7 @@ export default function FaceWash() {
               <div className="s-how-copy reveal">
                 <h2 className="s-title left">See how easy it is</h2>
                 <p>Wet, massage, rinse. One bottle and about a minute is all it takes.</p>
-                <a className="s-btn" href="#order">Order now · {money(SITE.price)}</a>
+                <a className="s-btn" href="#order">{SITE.inStock ? `Order now · ${money(SITE.price)}` : "Get notified"}</a>
               </div>
             </div>
           </section>
@@ -147,7 +154,7 @@ export default function FaceWash() {
         </div>
       </main>
       <Footer />
-      <div className="s-bar"><span><b>{money(SITE.price)}</b><small>Cleanser + Facewash</small></span><a className="s-btn sm" href="#order">Order now</a></div>
+      <div className="s-bar"><span><b>{money(SITE.price)}</b><small>Free delivery</small></span><div className="s-bar-btns">{SITE.inStock && <AddToCart id="face-wash" className="s-btn sm ghost" />}<a className="s-btn sm" href="#order">{SITE.inStock ? "Order now" : "Out of stock"}</a></div></div>
       <WhatsAppFab lift />
     </>
   );
