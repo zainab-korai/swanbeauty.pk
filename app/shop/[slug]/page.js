@@ -10,7 +10,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = SOAPS.find((x) => x.slug === slug);
   if (!p) return {};
-  return { title: `${p.name} | SWAN Beauty Essence`, description: `${p.tagline} Free delivery all across Pakistan.` };
+  return { title: `${p.name} | SWAN Beauty Essence`, description: `${p.tagline} Delivery all across Pakistan.` };
 }
 
 export default async function Page({ params }) {

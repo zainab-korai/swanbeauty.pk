@@ -83,7 +83,7 @@ export function Header({ active }) {
   return (
     <>
       <MetaPixel />
-      <div className="s-ann">Free delivery all across Pakistan · Cash on Delivery</div>
+      <div className="s-ann">Delivery all across Pakistan · Cash on Delivery · Free delivery on Face Wash</div>
       <header className="s-head">
         <div className="s-wrap s-head-in">
           <button className="s-burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><i /><i /><i /></button>
@@ -146,7 +146,8 @@ export function Footer() {
         </div>
         <div>
           <h5>Delivery</h5>
-          <p>Free delivery all across Pakistan.</p>
+          <p>Delivery all across Pakistan.</p>
+          <p>Free on Face Wash. Rs. 250 on soaps.</p>
           <p>Cash on Delivery or Advance Payment.</p>
         </div>
       </div>

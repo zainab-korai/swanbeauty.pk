@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Header, Footer, WhatsAppFab, RevealInit, ProductImg } from "./StoreKit";
 import OrderForm from "./OrderForm";
 import { money } from "./ui";
-import { SITE, MAX_QTY } from "../lib/config";
+import { MAX_QTY } from "../lib/config";
+import { deliveryFor } from "../lib/products";
 import { useCartItems, cartLines, setQty, removeFromCart, clearCart } from "../lib/cart";
 
 function LineImg({ p }) {
@@ -19,6 +20,7 @@ export default function CartPage() {
   const { lines, subtotal } = cartLines(useCartItems());
   const [frozen, setFrozen] = useState(null); // keeps the form on screen after the order is placed (cart is emptied)
   const checkoutItems = frozen || lines.map((l) => ({ productId: l.id, name: l.p.name, price: l.p.price, qty: l.qty }));
+  const delivery = deliveryFor(lines.map((l) => ({ productId: l.id })));
   const blocked = lines.filter((l) => !l.p.inStock);
   const empty = lines.length === 0 && !frozen;
 
@@ -63,8 +65,8 @@ export default function CartPage() {
                 ))}
                 <dl className="s-cart-sum">
                   <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
-                  <div><dt>Delivery</dt><dd>{SITE.deliveryCOD ? money(SITE.deliveryCOD) : "Free"}</dd></div>
-                  <div className="t"><dt>Total</dt><dd>{money(subtotal + SITE.deliveryCOD)}</dd></div>
+                  <div><dt>Delivery</dt><dd>{delivery ? money(delivery) : "Free"}</dd></div>
+                  <div className="t"><dt>Total</dt><dd>{money(subtotal + delivery)}</dd></div>
                 </dl>
                 <p className="s-fine"><a href="/shop" style={{ color: "var(--g)", textDecoration: "underline" }}>Continue shopping</a> · <button type="button" className="s-remove" onClick={clearCart}>Empty cart</button></p>
               </div>

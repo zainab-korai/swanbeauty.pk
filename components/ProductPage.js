@@ -4,6 +4,7 @@ import { Header, Footer, WhatsAppFab, RevealInit, ProductImg, AddToCart } from "
 import ProductCard from "./ProductCard";
 import OrderForm from "./OrderForm";
 import { ICONS, money, waLink } from "./ui";
+import { deliveryText } from "../lib/products";
 
 export default function ProductPage({ p, others = [] }) {
   return (
@@ -23,7 +24,7 @@ export default function ProductPage({ p, others = [] }) {
               {p.inStock ? <span className="s-pill soft">In stock</span> : <span className="s-pill oos-pill">Out of stock</span>}
               <h1>{p.name}</h1>
               <p className="s-sub">{p.tagline}</p>
-              <div className="s-price-line big"><b>{money(p.price)}</b><span>Free delivery all across Pakistan</span></div>
+              <div className="s-price-line big"><b>{money(p.price)}</b><span>{deliveryText(p.delivery)} · all across Pakistan</span></div>
               <ul className="s-points">
                 {p.good.map((t) => <li key={t}><span>{ICONS.spark}</span>{t}</li>)}
               </ul>
@@ -35,7 +36,7 @@ export default function ProductPage({ p, others = [] }) {
               )}
               <div id="order" className="s-form-anchor"><OrderForm productId={p.slug} name={p.name} price={p.price} inStock={p.inStock} /></div>
               <ul className="s-mini">
-                <li>{ICONS.truck}<span>Free delivery</span></li>
+                <li>{ICONS.truck}<span>All Pakistan</span></li>
                 <li>{ICONS.cash}<span>Cash on Delivery</span></li>
                 <li>{ICONS.pin}<span>Order tracking</span></li>
               </ul>
@@ -62,7 +63,7 @@ export default function ProductPage({ p, others = [] }) {
               <summary>Delivery &amp; payment</summary>
               <div>
                 <ul className="s-olist plain">
-                  <li><b>Free delivery</b> all across Pakistan.</li>
+                  <li><b>Delivery Rs. {p.delivery}</b> all across Pakistan. (Free on our Face Wash.)</li>
                   <li><b>Cash on Delivery:</b> pay when your order arrives.</li>
                   <li><b>Advance Payment:</b> WhatsApp opens with your order ready, and we share the payment details.</li>
                   <li>Track your order with your Order ID on the <a href="/track">Track order</a> page.</li>
@@ -84,7 +85,7 @@ export default function ProductPage({ p, others = [] }) {
       </main>
       <Footer />
       <div className="s-bar">
-        <span><b>{money(p.price)}</b><small>Free delivery</small></span>
+        <span><b>{money(p.price)}</b><small>{deliveryText(p.delivery)}</small></span>
         <div className="s-bar-btns">{p.inStock
           ? <><AddToCart id={p.slug} label="Add to cart" className="s-btn sm ghost" /><a className="s-btn sm" href="#order">Order now</a></>
           : <a className="s-btn sm ghost" href={waLink(`Hi SWAN! Please let me know when ${p.name} is back in stock.`)} target="_blank" rel="noopener noreferrer">Notify me</a>}</div>

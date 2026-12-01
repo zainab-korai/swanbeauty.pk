@@ -4,7 +4,7 @@ import { SOAPS } from "../../lib/products";
 
 export const metadata = {
   title: "Shop Soaps | SWAN Beauty Essence",
-  description: "Shop SWAN soaps: Bridal, Saffron, Kojic, Neem, Aloe Vera, Turmeric, Charcoal and Multani Maati. Free delivery all across Pakistan.",
+  description: "Shop SWAN soaps: Bridal, Saffron, Kojic, Neem, Aloe Vera, Turmeric, Charcoal and Multani Maati. Delivery all across Pakistan.",
 };
 
 export default function Shop() {
@@ -17,7 +17,7 @@ export default function Shop() {
           <div className="s-wrap s-soon">
             <span className="s-pill">Soaps</span>
             <h1>Shop <em>SWAN Soaps</em></h1>
-            <p>Eight soaps, each made around one beloved ingredient. Free delivery all across Pakistan.</p>
+            <p>Eight soaps, each made around one beloved ingredient. Flat Rs. 250 delivery all across Pakistan.</p>
           </div>
         </section>
         <section className="s-sec tight">

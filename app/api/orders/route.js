@@ -16,7 +16,7 @@ export async function POST(req) {
   let body;
   try { body = await req.json(); } catch { return json({ error: "Bad request." }, 400); }
 
-  if (body && body.website) return json({ ok: true, id: "SW-OK" }); // honeypot: bots fill hidden field
+  if (body && body.hpx) return json({ ok: true, id: "SW-OK" }); // honeypot: bots fill hidden field
 
   const v = validateOrder(body);
   if (v.error) return json({ error: v.error, field: v.field }, 400);

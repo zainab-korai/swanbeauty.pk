@@ -137,3 +137,7 @@ scripts/        set-password.js, make_images.py
 - Add to cart (cards + product pages), `/cart` page: quantity, remove, one checkout for many items. "Order now" = direct single-product order.
 - Orders ab `items` list rakhte hain (admin, track page aur CSV export mein dikhte hain).
 - Cart customer ke browser mein save hota hai (localStorage); server price khud dobara nikalta hai.
+
+## v18 - Face Wash in stock, delivery rules
+- Face Wash: IN STOCK, Rs. 1500, free delivery.
+- Soaps: delivery flat Rs. 250 per order (`SITE.deliverySoap` in lib/config.js). Free delivery if the order only has Face Wash.

@@ -1,5 +1,6 @@
 import { ProductImg, AddToCart } from "./StoreKit";
 import { money, waLink } from "./ui";
+import { deliveryText } from "../lib/products";
 
 export default function ProductCard({ p }) {
   const href = `/shop/${p.slug}`;
@@ -11,7 +12,7 @@ export default function ProductCard({ p }) {
       </a>
       <div className="s-pbody">
         <a href={href}><h3>{p.name}</h3></a>
-        <p className="s-pprice"><b>{money(p.price)}</b><small>Free delivery</small></p>
+        <p className="s-pprice"><b>{money(p.price)}</b><small>{deliveryText(p.delivery)}</small></p>
         {p.inStock
           ? <AddToCart id={p.slug} className="s-pbtn" />
           : <a className="s-pbtn off" href={waLink(`Hi SWAN! Please let me know when ${p.name} is back in stock.`)} target="_blank" rel="noopener noreferrer">Notify me</a>}

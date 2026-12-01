@@ -13,13 +13,13 @@ const spotlight = [
 ];
 
 const why = [
-  ["truck", "Free delivery", "Every order ships free, anywhere in Pakistan."],
+  ["truck", "Delivery all over Pakistan", "Free on Face Wash. Rs. 250 on soaps."],
   ["cash", "Pay on delivery", "Cash on Delivery, or pay in advance on WhatsApp."],
   ["pin", "Track every order", "Use your Order ID to see your status and courier tracking ID."],
 ];
 
 const faq = [
-  ["Is delivery really free?", "Yes. Delivery is free on every order, all across Pakistan."],
+  ["How much is delivery?", "Delivery is free on our Face Wash. An order with soaps has a flat Rs. 250 delivery charge, however many soaps you buy. We deliver all across Pakistan."],
   ["Can I buy more than one soap?", "Yes. Tap Add to cart on any soap, then check out once for everything."],
   ["How do I pay?", "Choose Cash on Delivery and pay when your parcel arrives, or choose Advance Payment and we share the payment details on WhatsApp."],
   ["How do I track my order?", "You get an Order ID after ordering. Open Track order and enter it to see your status and courier tracking ID."],
@@ -36,7 +36,7 @@ export default function Home() {
         <section className="h-hero">
           <div className="s-wrap h-hero-in">
             <div className="h-copy">
-              <span className="s-pill">Free delivery all across Pakistan</span>
+              <span className="s-pill">Delivery all across Pakistan</span>
               <h1>Make every wash <em>a little ritual.</em></h1>
               <p>Eight soaps, each built around one loved ingredient. Pick your favourite and have it delivered to your door.</p>
               <div className="s-cta">
@@ -44,7 +44,7 @@ export default function Home() {
                 <a className="s-btn ghost" href="#favourites">See favourites</a>
               </div>
               <ul className="h-points">
-                <li>{ICONS.truck}<span>Free delivery</span></li>
+                <li>{ICONS.truck}<span>Rs. 250 delivery</span></li>
                 <li>{ICONS.cash}<span>Cash on Delivery</span></li>
                 <li>{ICONS.pin}<span>Track your order</span></li>
               </ul>
@@ -103,10 +103,10 @@ export default function Home() {
         <section className="h-promo">
           <div className="s-wrap">
             <div>
-              <h2>Free delivery on every order</h2>
-              <p>All across Pakistan. Pay when it arrives, or in advance on WhatsApp.</p>
+              <h2>Free delivery on our Face Wash</h2>
+              <p>Soaps ship for a flat Rs. 250, however many you buy. All across Pakistan.</p>
             </div>
-            <a className="s-btn light" href="/shop">Start shopping</a>
+            <a className="s-btn light" href="/face-wash">See face wash</a>
           </div>
         </section>
 

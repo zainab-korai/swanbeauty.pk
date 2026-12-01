@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Select from "./Select";
 import { SITE, PROVINCES } from "../lib/config";
+import { deliveryFor, deliveryText } from "../lib/products";
 
 const money = (n) => "Rs. " + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
@@ -10,7 +11,7 @@ const waUrl = (text) => `https://wa.me/${SITE.phoneIntl}?text=${encodeURICompone
 
 // Single product ("Order now") or the whole cart (cartItems = [{productId, name, price, qty}]).
 export default function OrderForm({ productId = "face-wash", name = SITE.product, price = SITE.price, inStock = SITE.inStock, cartItems = null, onSuccess = null }) {
-  const empty = { name: "", phone: "", email: "", country: "Pakistan", province: "", city: "", address: "", website: "" };
+  const empty = { name: "", phone: "", email: "", country: "Pakistan", province: "", city: "", address: "", hpx: "" };
   const [qty, setQty] = useState(1);
   const [pay, setPay] = useState("cod");
   const [f, setF] = useState(empty);
@@ -20,10 +21,10 @@ export default function OrderForm({ productId = "face-wash", name = SITE.product
 
   const abroad = f.country !== "Pakistan";
   const adv = pay === "advance";
-  const delivery = adv ? SITE.deliveryAdvance : SITE.deliveryCOD;
   const fromCart = !!cartItems;
   const lines = cartItems || [{ productId, name, price, qty }];
   const sub = lines.reduce((n, l) => n + l.price * l.qty, 0);
+  const delivery = deliveryFor(lines);
   const total = sub + delivery;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
@@ -130,18 +131,17 @@ export default function OrderForm({ productId = "face-wash", name = SITE.product
           </label>)}
         <label className="wide">Delivery address<textarea required rows={2} value={f.address} onChange={set("address")} autoComplete="street-address" placeholder="House no., street, area" /></label>
         {/* hidden honeypot: real people never see it */}
-        <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={set("website")} name="website" />
+        <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.hpx} onChange={set("hpx")} name="hpx" data-lpignore="true" data-1p-ignore="true" />
       </div>
 
       <div className="pay">
         <label className={pay === "cod" ? "on" : ""}>
           <input type="radio" name="pay" checked={pay === "cod"} onChange={() => setPay("cod")} />
-          <span><b>Cash on Delivery</b><em>{SITE.deliveryCOD ? `Delivery ${money(SITE.deliveryCOD)}` : "Free delivery"}</em></span>
+          <span><b>Cash on Delivery</b><em>{deliveryText(delivery)}</em></span>
         </label>
         <label className={pay === "advance" ? "on" : ""}>
           <input type="radio" name="pay" checked={pay === "advance"} onChange={() => setPay("advance")} />
-          <span><b>Advance Payment</b><em>{SITE.deliveryAdvance ? `Delivery only ${money(SITE.deliveryAdvance)}` : "Free delivery"}</em></span>
-          {SITE.deliveryCOD > SITE.deliveryAdvance && <i className="save">Save {money(SITE.deliveryCOD - SITE.deliveryAdvance)}</i>}
+          <span><b>Advance Payment</b><em>{deliveryText(delivery)}</em></span>
         </label>
       </div>
 
